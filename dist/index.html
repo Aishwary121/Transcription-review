@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Listen, edit, and export a timestamped transcript in one workspace.">
+  <title>Verbatim — Transcript Review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2316755d'/%3E%3Cpath d='M10 18v4m5-8v12m5-16v20m5-17v14m5-9v4' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Project sidebar">
+      <div class="brand"><span class="brand-mark" data-icon="wave"></span><div><strong>Verbatim</strong><span>Transcript Review</span></div></div>
+      <div class="sidebar-content">
+        <section class="side-section" aria-labelledby="files-title">
+          <div class="side-heading"><h2 id="files-title">PROJECT FILES</h2><button class="icon-button small" type="button" data-open-import title="Import files" aria-label="Import files" data-icon="plus"></button></div>
+          <button class="file-card" id="audio-file-card" type="button" data-open-import><span class="file-icon audio-icon" data-icon="headphones"></span><span class="file-info"><strong id="audio-file-label">Add audio</strong><span id="audio-file-detail">Audio file</span></span></button>
+          <button class="file-card" id="transcript-file-card" type="button" data-open-import><span class="file-icon transcript-icon" data-icon="file"></span><span class="file-info"><strong id="transcript-file-label">Add transcript</strong><span id="transcript-file-detail">TXT, SRT or VTT</span></span></button>
+        </section>
+        <section class="side-section speaker-section" aria-labelledby="speakers-title">
+          <div class="side-heading"><h2 id="speakers-title">SPEAKERS <span id="speaker-count" class="counter"></span></h2><button class="icon-button small" type="button" id="add-speaker" title="Add speaker" aria-label="Add speaker" data-icon="plus"></button></div>
+          <div id="speaker-list"></div>
+          <button class="side-link" type="button" id="all-speakers"><span data-icon="users"></span> Show all speakers</button>
+        </section>
+      </div>
+      <div class="sidebar-footer"><button class="side-link" type="button" id="shortcuts"><span data-icon="keyboard"></span> Keyboard shortcuts <kbd>?</kbd></button><div class="local-note"><span data-icon="lock"></span> Files stay in this browser</div></div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-start"><button type="button" id="mobile-sidebar" class="icon-button mobile-sidebar" aria-label="Toggle project sidebar" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button><h1 class="editor-title">Review editor</h1></div>
+        <div class="topbar-actions"><span class="save-state" id="save-status" role="status" hidden><span data-icon="check-circle"></span><span>Saved locally</span></span><button class="button" type="button" data-open-import><span data-icon="import"></span> Import files</button><button class="button primary" type="button" id="export"><span data-icon="export"></span> Export TXT</button></div>
+      </header>
+
+      <div class="work-content">
+        <div id="notice" class="notice" hidden><span data-icon="info"></span><div id="notice-message" role="status"></div><button type="button" id="close-notice" class="icon-button small" aria-label="Dismiss message" data-icon="x"></button></div>
+
+        <section class="panel audio-panel" id="audio-panel" aria-labelledby="timeline-title">
+          <div class="panel-header timeline-header"><div class="panel-title"><span class="panel-icon" data-icon="wave"></span><div><h2 id="timeline-title">Audio timeline</h2><p><span class="timeline-mouse-hint">Drag a gap to add · Double-click a box, then drag to move it</span><span class="timeline-touch-hint">Tap, then press and drag a gap to add or a box to move</span></p></div></div><div class="zoom-group"><button class="icon-button small" type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button><output id="zoom-label" aria-label="Timeline zoom">500%</output><button class="icon-button small" type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button><button class="icon-button small fit-button" type="button" id="zoom-fit" title="Fit entire timeline" aria-label="Fit entire timeline" data-icon="maximize"></button></div></div>
+          <div class="timeline-scroll" id="timeline-scroll"><canvas id="timeline" tabindex="0" aria-label="Audio waveform and speaker segments. Use arrow keys to seek."></canvas><div id="timeline-spacer" aria-hidden="true"></div></div>
+          <div class="transport">
+            <div class="transport-buttons"><button class="icon-button" type="button" id="back" title="Back 5 seconds" aria-label="Back 5 seconds" data-icon="back"></button><button class="play-main" type="button" id="play" title="Play or pause" aria-label="Play audio" data-icon="play"></button><button class="icon-button" type="button" id="forward" title="Forward 5 seconds" aria-label="Forward 5 seconds" data-icon="forward"></button></div>
+            <div class="transport-time"><span id="current-time">00:00.00</span><span class="time-separator">/</span><span id="duration-time">00:00.00</span></div>
+            <div class="transport-right"><span id="wave-status" role="status"></span><label class="speed-label"><select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button class="icon-button" type="button" id="mute" title="Mute or unmute" aria-label="Mute audio" aria-pressed="false" data-icon="volume"></button></div>
+          </div>
+          <audio id="audio" preload="metadata"></audio>
+        </section>
+
+        <section class="panel transcript-panel" aria-labelledby="transcript-title">
+          <div class="panel-header transcript-header"><div class="panel-title"><span class="panel-icon" data-icon="lines"></span><div><h2 id="transcript-title">Transcript</h2><p id="transcript-count"></p></div></div><div class="transcript-actions"><label class="search-box"><span data-icon="search"></span><input id="search" type="search" placeholder="Search transcript" aria-label="Search transcript"></label><button class="button secondary" type="button" id="add-segment"><span data-icon="plus"></span> Add segment</button></div></div>
+          <div class="overlap-notice" id="overlap-notice" hidden><span id="overlap-message" role="status"></span><button type="button" class="button" id="review-overlap">Review overlap</button></div>
+          <div class="transcript-columns"><span>TIME RANGE</span><span>SPEAKER</span><span>TRANSCRIPT</span><span></span></div>
+          <div class="transcript-scroll" id="transcript-scroll"><button class="button load-more" type="button" id="load-earlier" hidden>Show earlier segments</button><div id="segments"></div><button class="button load-more" type="button" id="load-more" hidden>Show more segments</button></div>
+          <div class="transcript-footer"><span><span data-icon="mouse"></span> Drag a selected box edge to retime a segment</span><span id="shown-count"></span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="import-dialog" class="dialog import-dialog">
+    <form id="import-form"><div class="dialog-header"><div><h2>Import project files</h2><p>Pair audio with a timestamped transcript.</p></div><button class="icon-button" type="button" data-close-dialog aria-label="Close" data-icon="x"></button></div>
+      <div class="import-grid"><label class="drop-zone" id="audio-drop"><span class="panel-icon" data-icon="headphones"></span><strong>Audio file</strong><span id="audio-pick-label">Choose or drop an audio file</span><input id="audio-input" type="file" accept="audio/*,video/mp4,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.webm,.wma,.aiff"></label><label class="drop-zone" id="transcript-drop"><span class="panel-icon" data-icon="file"></span><strong>Transcript file</strong><span id="transcript-pick-label">Choose or drop TXT, SRT or VTT</span><input id="transcript-input" type="file" accept=".txt,.srt,.vtt,text/plain,text/vtt,application/x-subrip"></label></div>
+      <p id="import-error" class="form-error" role="alert" hidden></p><div class="dialog-footer"><button type="button" class="button" data-close-dialog>Cancel</button><button class="button primary" id="import-confirm" type="submit"><span data-icon="import"></span> Import files</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dialog" class="dialog compact-dialog"><form id="edit-form"><div class="dialog-header"><div><h2 id="edit-title"></h2><p id="edit-description"></p></div><button type="button" class="icon-button" data-close-dialog aria-label="Close" data-icon="x"></button></div><label class="field-label" id="edit-label" for="edit-input"></label><input id="edit-input" required maxlength="100" autocomplete="off"><p class="form-error" id="edit-error" role="alert" hidden></p><div class="dialog-footer"><button type="button" class="button" data-close-dialog>Cancel</button><button type="submit" class="button primary">Save</button></div></form></dialog>
+
+  <dialog id="help-dialog" class="dialog compact-dialog"><div class="dialog-header"><div><h2>Keyboard shortcuts</h2><p>Use these outside a text field.</p></div><button type="button" class="icon-button" data-close-dialog aria-label="Close" data-icon="x"></button></div><dl class="shortcuts-list"><div><dt>Play or pause</dt><dd><kbd>Space</kbd></dd></div><div><dt>Skip 5 seconds</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>Undo / redo segment changes</dt><dd><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Shift</kbd> <kbd>Z</kbd></dd></div><div><dt>Show keyboard shortcuts</dt><dd><kbd>?</kbd></dd></div></dl></dialog>
+
+  <dialog id="confirm-dialog" class="dialog compact-dialog"><form method="dialog"><div class="dialog-header"><div><h2 id="confirm-title"></h2><p id="confirm-description"></p></div><button type="submit" class="icon-button" value="cancel" aria-label="Close" data-icon="x"></button></div><div class="dialog-footer"><button type="submit" class="button" value="cancel">Cancel</button><button type="submit" class="button primary" value="confirm" id="confirm-action">Continue</button></div></form></dialog>
+
+  <div id="popup" class="popup" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
