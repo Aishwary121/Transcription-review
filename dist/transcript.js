@@ -6,7 +6,7 @@ const bareRange = new RegExp(`^(${range})(?=$|[\\s:|,])`, 'i');
 const bareStart = new RegExp(`^(${timestamp})(?=$|[\\s:|,])`);
 const splitRange = new RegExp(`\\s*${rangeSeparator}\\s*`, 'i');
 const namedSpeaker = /^(?:speaker|spk|sp|channel|ch|वक्ता)[\s_.#-]*[\p{L}\d]+$/iu;
-const annotation = /^(?:laugh(?:ter)?|cry|cough|throat_clear|sneeze|hiccup|burp|gasp|heavy_breathing|gag|melodic_vocalization|yell|cheer|boo|other_vocalization|noise|music|silence|inaudible|bg speech|foreign language|overlap|pause|crosstalk|unintelligible|unclear|background_noise|applause)$/i;
+const annotation = /^(?:laugh(?:ter)?|cry|cough|throat_clear|sneeze|hiccup|burp|gasp|heavy_breathing|gag|melodic_vocalization|yell|cheer|boo|other_vocalization|noise|music|silence|inaudible|bg (?:noise|speech)|foreign language|overlap|pause|crosstalk|unintelligible|unclear|background_noise|applause)$/i;
 
 export function parseTime(input) {
   const value = String(input ?? '').trim();

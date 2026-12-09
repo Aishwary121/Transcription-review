@@ -10,7 +10,7 @@ const popup = $('popup');
 const demoAudio = new URL('./demo.wav', import.meta.url).href;
 const pageSize = 80;
 const defaultZoom = 5;
-const transcriptTags = ['[inaudible]', '[BG SPEECH]', '[foreign language]', '(laughing)', '(coughing)'];
+const transcriptTags = ['[inaudible]', '[BG NOISE]', '[foreign language]', '(laughing)', '(coughing)'];
 const palette = [
   ['#347d66', '#def0e5', '#245943'], ['#8061ae', '#eee6fa', '#613e96'],
   ['#ae742f', '#f8ecd8', '#804d16'], ['#407caa', '#e1eef8', '#285e87'],
@@ -456,7 +456,7 @@ function bindRowActions(row, segment, index) {
 
 function splitSegment(segment, field, showNote) {
   const caret = field.selectionDirection === 'backward' ? field.selectionStart : field.selectionEnd;
-  const insideTag = transcriptTags.some((tag) => {
+  const insideTag = [...transcriptTags, '[BG SPEECH]'].some((tag) => {
     const tagStart = field.value.lastIndexOf(tag, caret - 1);
     return tagStart >= 0 && tagStart < caret && caret < tagStart + tag.length;
   });
